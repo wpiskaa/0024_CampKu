@@ -5,7 +5,13 @@ Aplikasi Android untuk mengelola rental alat camping: katalog alat, stok, penyew
 - **Android**: Kotlin, Jetpack Compose (Material 3), Navigation Compose, MVVM (ViewModel + StateFlow + Repository), Retrofit + OkHttp, Coil, DataStore, ZXing (QR Generator & Portrait Scanner). Tanpa XML layout dan tanpa Room.
 - **Backend**: Node.js, Express, MySQL, bcrypt, JSON Web Token, multer.
 - **Mobile Repository**: [`0024_CampKu`](https://github.com/wpiskaa/0024_CampKu) · **API Repository**: [`0024_API_CampKu`](https://github.com/wpiskaa/0024_API_CampKu)
-- Dokumen kebutuhan: [`docs/SRS_CampKu.pdf`](docs/SRS_CampKu.pdf)
+- **Dokumentasi**: [SRS (`docs/SRS_CampKu.pdf`)](docs/SRS_CampKu.pdf) · [Panduan Pengguna (`docs/Panduan_Penggunaan_CampKu.pdf`)](docs/Panduan_Penggunaan_CampKu.pdf) · [OpenAPI 3.0 (`docs/CampKu_OpenAPI_Swagger.yaml`)](docs/CampKu_OpenAPI_Swagger.yaml)
+
+## Pratinjau Aplikasi
+
+| Beranda (Mode Siang) | Beranda (Mode Malam) | Katalog Alat (Grid 3 Kolom) | Profil & Akses Cepat |
+| :---: | :---: | :---: | :---: |
+| ![Beranda Siang](docs/screenshots/home_light.png) | ![Beranda Malam](docs/screenshots/home_dark.png) | ![Katalog Alat](docs/screenshots/catalog.png) | ![Profil](docs/screenshots/profile.png) |
 
 ## Struktur Proyek
 
@@ -25,9 +31,10 @@ CampKu/
 │       │   └── auth, home, equipment, category, customer, rental, user, profile
 │       └── util/             Format Rupiah/tanggal, validator
 ├── backend/                  REST API
+│   ├── CampKu_OpenAPI_Swagger.yaml  Spesifikasi OpenAPI 3.0.3 (Swagger)
 │   ├── sql/schema.sql        Skema database (ERD)
 │   └── src/                  routes, middleware, utils
-└── docs/                     SRS
+└── docs/                     SRS, Panduan Pengguna (DOCX/PDF), OpenAPI YAML & Screenshot
 ```
 
 ## Cara Menjalankan
