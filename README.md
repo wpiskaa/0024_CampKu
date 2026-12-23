@@ -164,21 +164,50 @@ Nilai `status` untuk filter: `dipesan`, `disewa`, `dikembalikan`, `terlambat`.
 
 Foto dari kamera atau galeri diperkecil lalu disimpan ke `context.filesDir/photos`, dibaca kembali dengan File API dan ditampilkan memakai Coil di Detail Alat dan Detail Sewa. Salinannya juga diunggah ke server (`backend/uploads`). Jika file lokal tidak ada (mis. di perangkat lain), foto dimuat dari server.
 
-## Progres Fitur
+## Progres Mingguan (Pertemuan 9 – Pertemuan 16)
 
-- [x] Minggu 1: Setup repo, README, SRS, ERD, project Android + backend kosong, koneksi MySQL
-- [x] Minggu 2: Backend: register, login, JWT, refresh token, middleware peran
-- [x] Minggu 3: Android: tema, navigasi, layar Login dan Register, interceptor token
-- [x] Minggu 4: CRUDS Kategori dan Alat (backend + UI + MVVM), unggah foto
-- [x] Minggu 5: CRUDS Pelanggan dan Pengguna, role-based UI
-- [x] Minggu 6: CRUDS Penyewaan, hitung biaya, stok otomatis, denda, foto sebelum & sesudah sewa
-- [x] Minggu 7: Dashboard, validasi form, perbaikan bug, unit test, rapikan kode dan README
+Berikut adalah linimasa pengembangan proyek **CampKu** (`0024_CampKu`) yang direkonstruksi secara riil berdasarkan riwayat Git commit:
+
+### Pertemuan 9 — Inisialisasi Proyek, Database ERD & Autentikasi Backend
+- **Setup Repositori, SRS & Skema Database** (`0306bae`, `3175adf`, `c86d759`, `6390f00`, `730a948`): Konfigurasi awal repo dan `.gitignore`, kerangka README & SRS, skema database MySQL 5 tabel sesuai ERD (`users`, `categories`, `equipments`, `customers`, `rentals`), inisialisasi proyek Android Jetpack Compose + Gradle, serta setup server Express + koneksi pool MySQL.
+- **Autentikasi JWT, RBAC & Seed Awal** (`f6d9ad6`, `d902181`, `df91420`, `7cbc44d`, `90d7809`): Implementasi middleware autentikasi JWT & otorisasi peran (`adminOnly`), endpoint Register/Login/Refresh Token (rotasi SHA-256), skrip `npm run db:init`, dan konfigurasi routing REST API.
+
+### Pertemuan 10 — Pondasi Android: Tema, Sesi DataStore, AuthInterceptor & Navigasi
+- **Tema, Model & Jaringan Android** (`f5e0b2d`, `6d6dd92`, `d830291`): Pembuatan palet warna & tema Material 3 CampKu, model data Gson, `TokenStore` berbasis DataStore Preferences, serta `AuthInterceptor` OkHttp (refresh token otomatis saat HTTP 401) dan Retrofit.
+- **Layar Autentikasi & Navigasi** (`75a9755`, `67d0c3c`): Pembuatan komponen UI bersama (`AppTextField`, `LoadingButton`, `StateContent`), layar Login & Register, serta kerangka `Navigation Compose` berbasis peran.
+
+### Pertemuan 11 — CRUDS Kategori, CRUDS Alat & Penyimpanan Foto
+- **Backend Kategori, Alat & Upload Foto** (`d48475f`, `fc64db8`): Implementasi endpoint CRUDS Kategori dan CRUDS Alat beserta middleware `multer` untuk unggah foto alat (`backend/uploads`, maks 5 MB).
+- **Android CRUDS Kategori, Alat & File Storage** (`596a70b`, `234ce99`, `415adae`, `2766e36`): Implementasi `PhotoStorage` (`context.filesDir/photos`, resize maks 1280 px, EXIF rotation) + Coil fallback server, serta ViewModel dan layar CRUDS Kategori, CRUDS Alat, dan Detail Alat.
+
+### Pertemuan 12 — CRUDS Pelanggan, CRUDS Pengguna & Role-Based UI
+- **Backend Pelanggan & Pengguna** (`f74c664`, `faea300`): Implementasi endpoint CRUDS Pelanggan dan CRUDS Pengguna (khusus Admin, termasuk proteksi hapus/ubah peran akun sendiri).
+- **Android Pelanggan, Pengguna & Profil** (`c8c4a24`, `4ea7f8f`, `403f6d9`): Implementasi ViewModel & layar CRUDS Pelanggan, CRUDS Pengguna, layar Profil, dan pemisahan hak akses UI antara Admin dan Penyewa.
+
+### Pertemuan 13 — CRUDS Penyewaan, Stok Otomatis, Denda, Dashboard & Validasi
+- **Logika Bisnis & Backend Penyewaan + Dashboard** (`55bc667`, `ab021f6`, `a513695`): Utilitas kalkulasi hari sewa & denda keterlambatan, endpoint CRUDS Penyewaan dengan pembaruan stok atomik (`SELECT ... FOR UPDATE`) & foto kondisi, ringkasan Dashboard Admin, dan unit test backend (`logic.test.js`).
+- **Android Penyewaan, Beranda & Validasi Form** (`50b23da`, `9d44875`, `58a0931`, `f346802`, `efed023`, `97818de`, `5528ac5`): Lapisan Repository MVVM, utilitas format Rupiah & tanggal, layar Daftar/Form/Detail Sewa, layar Beranda dengan metrik Dashboard & 5 Alat Populer, validator form (`Validators.kt`), dan unit test Android (`ExampleUnitTest.kt`).
+
+### Pertemuan 14 — Penyewaan Multi-Item, Diskon, Bonus Hari, Grid 3 Kolom & Denda 1 Hari Penuh
+- **Stabilitas Jaringan & Alur Profil/Sewa** (`46c718c`, `6580c60`, `8bc4e0e`, `36e59a7`): Deteksi host otomatis (USB `adb reverse` / Emulator / Wi-Fi) + penyempurnaan `start-backend.bat`, fitur ubah profil & password (`PUT /api/auth/me`), serta pembaruan tema dan navigasi.
+- **Katalog 3 Kolom, Promo & Tarif Denda** (`efc1a5d`, `0843943`, `16b96e1`, `f068eb1`, `a0f90c6`, `b9e0a87`): Transformasi katalog alat menjadi grid 3 kolom, penambahan sistem Diskon (`0–100%`) & Bonus `+1 hari` gratis (sewa min. 2 hari), dukungan multi-alat, format input Rupiah otomatis (`RupiahVisualTransformation`), ikon tenda Beranda, penyesuaian denda keterlambatan menjadi tarif sewa 1 hari penuh, dan pembaruan skema/dokumentasi.
+
+### Pertemuan 15 — QR Booking Pass, Verifikasi Wajib Kasir, Paket Otomatis, Laporan 6 Bulan & Notifikasi
+- **Orientasi Portrait, QR Pass, Struk WA & Laporan** (`81b9517`, `447a00e`): Penguncian orientasi Portrait pada aplikasi & pemindai kamera QR (`PortraitCaptureActivity`), kartu QR Booking Pass (`CK-...`), Struk Digital + bagikan WhatsApp, dan Laporan Pendapatan dengan grafik batang 6 bulan terakhir.
+- **Paket Otomatis, Notifikasi In-App & Riwayat 2 Tingkat** (`aaf71eb`, `dd9a48c`, `b909c95`, `b4afc3b`, `0c22fb3`, `6958a4c`): Fitur Paket Otomatis ringkas (input angka manual jumlah orang & durasi), pengurutan kategori `Lainnya` di posisi paling kanan, Pusat Notifikasi In-App (`GET /api/notifications`), animasi sliding bottom bar dengan Beranda di kiri, dialog konfirmasi pengajuan sewa + redirect otomatis ke detail, serta tampilan riwayat sewa vertikal 2 tingkat per tanggal/bulan/tahun.
+- **Verifikasi Wajib QR/Kode Booking & Anti-Kebocoran** (`5c09f74`, `bb3e417`, `a6a3c3f`, `e3aad19`, `513a09d`): Aturan wajib verifikasi QR/Kode Booking (`POST /api/rentals/:id/verify-booking`) untuk pesanan dari aplikasi Penyewa (input manual kasir otomatis terverifikasi), penyamaran QR & kode booking di sisi Admin sebelum verifikasi, serta sinkronisasi dokumen SRS PDF.
+
+### Pertemuan 16 — Mode Siang/Malam, Audit Validasi & Keamanan Penuh, serta Perombakan UI/UX
+- **Tema Adaptif & Kategori Lainnya** (`4103ded`, `cd68bc8`): Implementasi tema Mode Siang/Malam (default mengikuti sistem HP, tersimpan di DataStore) serta penambahan seed kategori `Lainnya` di database.
+- **Audit Validasi, RBAC & Live E2E Testing** (`f644cae`): Penutupan kebocoran `booking_code` pada notifikasi Admin, pengetatan guard status & verifikasi pada endpoint unggah foto (`pickup-photo` / `return-photo`), sinkronisasi panjang karakter seluruh form dengan Kamus Data SRS, perbaikan bug bonus hari ganda saat edit sewa, proteksi rute RBAC Android, serta pengujian live E2E penuh (`14/14` lulus).
+- **Perombakan Visual UI/UX & Sakelar Tema Ringkas** (`24327d1`, `c8f0824`): Peningkatan kedalaman visual dengan hero siluet pegunungan, kartu statistik bergradien + watermark, tombol CTA api unggun berdimensi, floating pill bottom dock, animasi pegas taktil (`pressScale`), serta sakelar kapsul kecil Siang/Malam di Top Bar.
 
 ### Checklist Kebutuhan (SRS)
 
-- [x] FR-01 Register · [x] FR-02 Login · [x] FR-03 Refresh token & Logout
+- [x] FR-01 Register · [x] FR-02 Login · [x] FR-03 Refresh token, Profil & Logout
 - [x] FR-04 CRUDS Alat · [x] FR-05 CRUDS Kategori · [x] FR-06 CRUDS Pelanggan
 - [x] FR-07 CRUDS Penyewaan · [x] FR-08 CRUDS Pengguna
-- [x] FR-09 Hitung biaya · [x] FR-10 Stok otomatis · [x] FR-11 Denda
-- [x] FR-12 Status sewa + penanda Terlambat · [x] FR-13 Validasi · [x] FR-14 File storage · [x] FR-15 Dashboard laporan
+- [x] FR-09 Hitung biaya · [x] FR-10 Stok otomatis · [x] FR-11 Denda 1 hari penuh
+- [x] FR-12 Status sewa + penanda Terlambat · [x] FR-13 Validasi · [x] FR-14 File storage · [x] FR-15 Dashboard, Laporan 6 Bulan & Notifikasi
+- [x] FR-16 QR Booking Pass & Verifikasi Wajib · [x] FR-17 Struk Digital & WA · [x] FR-18 Paket Otomatis · [x] FR-19 Diskon & Bonus Hari
 
