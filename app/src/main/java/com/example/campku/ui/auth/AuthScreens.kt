@@ -60,6 +60,7 @@ import com.example.campku.R
 import com.example.campku.appViewModel
 import com.example.campku.data.local.TokenStore
 import com.example.campku.ui.components.AppTextField
+import com.example.campku.ui.components.CompactThemeToggle
 import com.example.campku.ui.components.LoadingButton
 import com.example.campku.ui.components.MessageEffect
 import com.example.campku.ui.components.SubScreen
@@ -120,28 +121,12 @@ private fun BrandHeader(subtitle: String) {
             drawPath(ridge2, color = Color.White.copy(alpha = 0.10f))
         }
 
-        Surface(
+        CompactThemeToggle(
+            onDarkSurface = true,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = 16.dp),
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.18f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-        ) {
-            IconButton(
-                onClick = {
-                    scope.launch {
-                        tokenStore.saveThemeMode(if (isDark) TokenStore.THEME_LIGHT else TokenStore.THEME_DARK)
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = if (isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                    contentDescription = if (isDark) "Ganti ke Mode Siang" else "Ganti ke Mode Malam",
-                    tint = Color.White,
-                )
-            }
-        }
+        )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Surface(
                 shape = CircleShape,

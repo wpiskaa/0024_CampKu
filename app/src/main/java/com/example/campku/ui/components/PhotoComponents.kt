@@ -26,12 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.campku.CampKuApp
 import com.example.campku.data.remote.NetworkModule
 
@@ -57,19 +59,28 @@ fun PhotoImage(
         ?: NetworkModule.photoUrl(serverPath)
 
     Box(
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier.background(
+            Brush.linearGradient(
+                colors = listOf(
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            ),
+        ),
         contentAlignment = Alignment.Center,
     ) {
-        if (model == null) {
-            Icon(
-                Icons.Filled.Terrain,
-                contentDescription = "Belum ada foto",
-                modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.outline,
-            )
-        } else {
+        Icon(
+            Icons.Filled.Terrain,
+            contentDescription = if (model == null) "Belum ada foto" else null,
+            modifier = Modifier.size(34.dp),
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+        )
+        if (model != null) {
             AsyncImage(
-                model = model,
+                model = ImageRequest.Builder(context)
+                    .data(model)
+                    .crossfade(240)
+                    .build(),
                 contentDescription = "Foto",
                 contentScale = contentScale,
                 modifier = Modifier.matchParentSize(),

@@ -68,6 +68,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.campku.CampKuApp
 import com.example.campku.R
+import com.example.campku.ui.components.CompactThemeToggle
+import com.example.campku.ui.theme.ForestBright
+import com.example.campku.ui.theme.ForestDeep
 
 /** Seluruh rute Navigation Compose. */
 object Routes {
@@ -225,12 +228,13 @@ fun MainScreen(
                     },
                     actions = {
                         actions()
+                        CompactThemeToggle(modifier = Modifier.padding(end = 8.dp))
                         if (showNotificationBell) {
                             Surface(
                                 onClick = {
                                     navController.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true }
                                 },
-                                modifier = Modifier.padding(end = 12.dp).size(40.dp),
+                                modifier = Modifier.padding(end = 12.dp).size(38.dp),
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -324,17 +328,20 @@ private fun AppBottomBar(navController: NavHostController, isAdmin: Boolean) {
                     label = "tabIndicatorOffset",
                 )
 
-                // Latar pil aktif yang meluncur halus dengan garis aksen lembut
-                Surface(
+                // Latar pil aktif bergradien hutan yang meluncur halus antar tab
+                Box(
                     modifier = Modifier
                         .offset(x = indicatorOffset)
                         .width(tabWidth)
                         .fillMaxHeight()
-                        .padding(horizontal = 2.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    color = primaryContainer.copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, primary.copy(alpha = 0.22f)),
-                ) {}
+                        .padding(horizontal = 2.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(ForestDeep, ForestBright),
+                            ),
+                            RoundedCornerShape(20.dp),
+                        ),
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth().fillMaxHeight(),
@@ -343,7 +350,7 @@ private fun AppBottomBar(navController: NavHostController, isAdmin: Boolean) {
                     tabs.forEachIndexed { index, tab ->
                         val selected = index == selectedIndex
                         val tint by animateColorAsState(
-                            targetValue = if (selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                             animationSpec = tween(220),
                             label = "tabTint",
                         )

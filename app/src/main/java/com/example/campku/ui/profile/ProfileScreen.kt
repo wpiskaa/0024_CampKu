@@ -1,6 +1,7 @@
 package com.example.campku.ui.profile
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,8 +62,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -291,10 +294,35 @@ fun ProfileScreen(navController: NavHostController, user: User) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.linearGradient(listOf(ForestDeep, ForestBright)))
-                            .padding(16.dp),
+                            .background(Brush.linearGradient(listOf(ForestDeep, Color(0xFF195932), ForestBright))),
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Canvas(modifier = Modifier.matchParentSize()) {
+                            val w = size.width
+                            val h = size.height
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color(0x4DFFCA64), Color.Transparent),
+                                    center = Offset(w * 0.88f, h * 0.25f),
+                                    radius = h * 1.1f,
+                                ),
+                                radius = h * 1.1f,
+                                center = Offset(w * 0.88f, h * 0.25f),
+                            )
+                            val ridge = Path().apply {
+                                moveTo(0f, h)
+                                lineTo(w * 0.35f, h)
+                                lineTo(w * 0.68f, h * 0.38f)
+                                lineTo(w * 0.86f, h * 0.66f)
+                                lineTo(w, h * 0.44f)
+                                lineTo(w, h)
+                                close()
+                            }
+                            drawPath(ridge, color = Color.White.copy(alpha = 0.11f))
+                        }
+                        Row(
+                            modifier = Modifier.padding(18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Surface(
                                 shape = CircleShape,
                                 color = Color.White.copy(alpha = 0.22f),
@@ -370,9 +398,6 @@ fun ProfileScreen(navController: NavHostController, user: User) {
                     }
                 }
             }
-
-            // 1B. Pilihan Tema Aplikasi (Siang / Malam / Sistem)
-            ThemeModeCard()
 
             // 2. Aktivitas & Pesanan
             ProfileMenuSection(title = "Aktivitas & Pesanan") {
@@ -525,94 +550,32 @@ fun ProfileScreen(navController: NavHostController, user: User) {
 }
 
 @Composable
-private fun ThemeModeCard() {
-    val context = LocalContext.current
-    val tokenStore = remember(context) { (context.applicationContext as CampKuApp).container.tokenStore }
-    val currentMode by tokenStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = TokenStore.THEME_SYSTEM)
-    val systemDark = isSystemInDarkTheme()
-    val effectiveDark = when (currentMode) {
-        TokenStore.THEME_DARK -> true
-        TokenStore.THEME_LIGHT -> false
-        else -> systemDark
-    }
-    val scope = rememberCoroutineScope()
-
-    val options = listOf(
-        Triple(TokenStore.THEME_LIGHT, "Siang", Icons.Filled.LightMode),
-        Triple(TokenStore.THEME_DARK, "Malam", Icons.Filled.DarkMode),
-    )
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                "Tampilan Aplikasi",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                options.forEach { (mode, label, icon) ->
-                    val selected = if (mode == TokenStore.THEME_DARK) effectiveDark else !effectiveDark
-                    Surface(
-                        onClick = { scope.launch { tokenStore.saveThemeMode(mode) } },
-                        modifier = Modifier.weight(1f).height(42.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(
-                                icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun ProfileMenuSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
+    val shape = RoundedCornerShape(22.dp)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             title,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 5.dp,
+                    shape = shape,
+                    ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                ),
+            shape = shape,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column(Modifier.fillMaxWidth()) { content() }
         }

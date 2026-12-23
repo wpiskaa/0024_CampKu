@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CardGiftcard
@@ -47,7 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -56,6 +59,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.campku.appViewModel
@@ -70,6 +74,9 @@ import com.example.campku.ui.components.StateContent
 import com.example.campku.ui.components.pressScale
 import com.example.campku.ui.navigation.MainScreen
 import com.example.campku.ui.navigation.Routes
+import com.example.campku.ui.theme.Campfire40
+import com.example.campku.ui.theme.CampfireBright
+import com.example.campku.ui.theme.CampfireDeep
 import com.example.campku.ui.theme.ForestBright
 import com.example.campku.ui.theme.ForestDeep
 import com.example.campku.ui.theme.StatusLate
@@ -100,6 +107,8 @@ fun HomeScreen(navController: NavHostController, user: User) {
                         text = "Buat Penyewaan Baru",
                         onClick = { navController.navigate(Routes.rentalForm()) { launchSingleTop = true } },
                         loading = false,
+                        accent = true,
+                        leadingIcon = Icons.Filled.AddShoppingCart,
                     )
                     if (isAdmin) {
                         Row(
@@ -162,25 +171,25 @@ fun HomeScreen(navController: NavHostController, user: User) {
                     ) {
                         items(data.popular, key = { it.id }) { e ->
                             val cardInteraction = remember { MutableInteractionSource() }
-                            val cardShape = RoundedCornerShape(18.dp)
-                            Card(
+                            val cardShape = RoundedCornerShape(22.dp)
+                            Surface(
                                 onClick = { navController.navigate(Routes.equipmentDetail(e.id)) },
                                 interactionSource = cardInteraction,
                                 modifier = Modifier
-                                    .width(168.dp)
-                                    .pressScale(cardInteraction, pressedScale = 0.97f)
+                                    .width(178.dp)
+                                    .height(198.dp)
+                                    .pressScale(cardInteraction, pressedScale = 0.96f)
                                     .shadow(
-                                        elevation = 5.dp,
+                                        elevation = 8.dp,
                                         shape = cardShape,
-                                        ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                        spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                                        ambientColor = ForestDeep.copy(alpha = 0.22f),
+                                        spotColor = ForestDeep.copy(alpha = 0.30f),
                                     ),
                                 shape = cardShape,
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f)),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                             ) {
-                                Box(Modifier.fillMaxWidth().height(108.dp)) {
+                                Box(Modifier.fillMaxSize()) {
                                     PhotoImage(
                                         kind = PhotoStorage.KIND_EQUIPMENT,
                                         id = e.id,
@@ -188,54 +197,78 @@ fun HomeScreen(navController: NavHostController, user: User) {
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop,
                                     )
+                                    // Scrim bawah lembut agar teks & harga selalu tajam dan sinematik
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(42.dp)
+                                            .height(118.dp)
                                             .align(Alignment.BottomCenter)
                                             .background(
                                                 Brush.verticalGradient(
-                                                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)),
+                                                    listOf(
+                                                        Color.Transparent,
+                                                        Color(0xB808140C),
+                                                        Color(0xEB07120A),
+                                                    ),
                                                 ),
                                             ),
                                     )
                                     Surface(
-                                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                                        modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
                                         shape = RoundedCornerShape(50),
-                                        color = (if (e.stock > 0) StatusReturned else StatusLate).copy(alpha = 0.90f),
+                                        color = (if (e.stock > 0) StatusReturned else StatusLate).copy(alpha = 0.92f),
+                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
                                     ) {
                                         Text(
                                             if (e.stock > 0) "Stok ${e.stock}" else "Habis",
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                                             style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
+                                            fontWeight = FontWeight.ExtraBold,
                                             color = Color.White,
                                         )
                                     }
-                                }
-                                Column(
-                                    Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                                ) {
-                                    Text(
-                                        e.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 2,
-                                        minLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        "${formatRupiah(e.dailyPrice)}/hari",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(
-                                        if (e.rentCount > 0) "Disewa ${e.rentCount}×" else "Tersedia disewa",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    Column(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomStart)
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Text(
+                                            e.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.White,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = Campfire40,
+                                            ) {
+                                                Text(
+                                                    "${formatRupiah(e.dailyPrice)}/hr",
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = Color.White,
+                                                )
+                                            }
+                                            if (e.rentCount > 0) {
+                                                Text(
+                                                    "${e.rentCount}×",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White.copy(alpha = 0.85f),
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -305,42 +338,53 @@ private fun AdminQuickTile(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(16.dp)
-    Card(
+    val shape = RoundedCornerShape(18.dp)
+    Surface(
         onClick = onClick,
         interactionSource = interactionSource,
         modifier = modifier
-            .pressScale(interactionSource, pressedScale = 0.94f)
+            .pressScale(interactionSource, pressedScale = 0.93f)
             .shadow(
-                elevation = 3.dp,
+                elevation = 6.dp,
                 shape = shape,
-                ambientColor = color.copy(alpha = 0.14f),
-                spotColor = color.copy(alpha = 0.18f),
+                ambientColor = color.copy(alpha = 0.24f),
+                spotColor = color.copy(alpha = 0.30f),
             ),
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.2.dp, color.copy(alpha = 0.28f)),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(color.copy(alpha = 0.14f), MaterialTheme.colorScheme.surface),
+                    ),
+                )
+                .padding(vertical = 12.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = color.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, color.copy(alpha = 0.22f)),
-                modifier = Modifier.size(38.dp),
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .shadow(4.dp, RoundedCornerShape(13.dp), ambientColor = color, spotColor = color)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(color, color.copy(alpha = 0.78f)),
+                        ),
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(20.dp))
-                }
+                Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(21.dp))
             }
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -350,56 +394,87 @@ private fun AdminQuickTile(
 
 @Composable
 private fun Greeting(user: User) {
-    val heroShape = RoundedCornerShape(24.dp)
+    val heroShape = RoundedCornerShape(26.dp)
     Box(
         modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp)
             .fillMaxWidth()
             .shadow(
-                elevation = 10.dp,
+                elevation = 14.dp,
                 shape = heroShape,
-                ambientColor = ForestDeep.copy(alpha = 0.35f),
-                spotColor = ForestDeep.copy(alpha = 0.45f),
+                ambientColor = ForestDeep.copy(alpha = 0.42f),
+                spotColor = ForestDeep.copy(alpha = 0.55f),
             )
             .clip(heroShape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(ForestDeep, ForestBright),
+                    colors = listOf(ForestDeep, Color(0xFF195932), ForestBright),
                 ),
             ),
     ) {
-        // Siluet pegunungan berlapis khas CampKu sebagai motif identitas alam
+        // Atmosfer alam CampKu: cahaya matahari hangat + 3 lapisan puncak gunung
         Canvas(modifier = Modifier.matchParentSize()) {
             val w = size.width
             val h = size.height
-            val backRidge = Path().apply {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x55FFB74D), Color(0x18FF8F00), Color.Transparent),
+                    center = Offset(w * 0.86f, h * 0.22f),
+                    radius = h * 0.95f,
+                ),
+                radius = h * 0.95f,
+                center = Offset(w * 0.86f, h * 0.22f),
+            )
+            val farRidge = Path().apply {
                 moveTo(0f, h)
-                lineTo(0f, h * 0.72f)
-                lineTo(w * 0.28f, h * 0.38f)
-                lineTo(w * 0.56f, h * 0.66f)
-                lineTo(w * 0.82f, h * 0.22f)
-                lineTo(w, h * 0.46f)
+                lineTo(0f, h * 0.70f)
+                lineTo(w * 0.22f, h * 0.36f)
+                lineTo(w * 0.48f, h * 0.64f)
+                lineTo(w * 0.76f, h * 0.20f)
+                lineTo(w, h * 0.48f)
                 lineTo(w, h)
                 close()
             }
-            drawPath(backRidge, color = Color.White.copy(alpha = 0.08f))
+            drawPath(farRidge, color = Color.White.copy(alpha = 0.08f))
 
-            val frontRidge = Path().apply {
+            val midRidge = Path().apply {
                 moveTo(0f, h)
-                lineTo(w * 0.42f, h)
-                lineTo(w * 0.70f, h * 0.48f)
-                lineTo(w * 0.90f, h * 0.70f)
-                lineTo(w, h * 0.55f)
+                lineTo(w * 0.30f, h)
+                lineTo(w * 0.62f, h * 0.46f)
+                lineTo(w * 0.82f, h * 0.68f)
+                lineTo(w, h * 0.50f)
                 lineTo(w, h)
                 close()
             }
-            drawPath(frontRidge, color = Color.White.copy(alpha = 0.11f))
+            drawPath(midRidge, color = Color.White.copy(alpha = 0.12f))
+
+            val nearRidge = Path().apply {
+                moveTo(w * 0.55f, h)
+                lineTo(w * 0.78f, h * 0.68f)
+                lineTo(w, h * 0.82f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(nearRidge, color = ForestDeep.copy(alpha = 0.35f))
         }
 
         Column(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.White.copy(alpha = 0.18f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.32f)),
+            ) {
+                Text(
+                    if (user.isAdmin) "Admin Basecamp" else "Penyewa CampKu",
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                )
+            }
             Text(
                 "Halo, ${user.name}!",
                 style = MaterialTheme.typography.headlineSmall,
@@ -410,7 +485,7 @@ private fun Greeting(user: User) {
                 if (user.isAdmin) "Kelola alat dan penyewaan camping hari ini."
                 else "Siap berpetualang? Pilih alat camping favoritmu.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.88f),
+                color = Color.White.copy(alpha = 0.90f),
             )
         }
     }
@@ -452,28 +527,42 @@ private data class StatItem(
 
 @Composable
 private fun StatCard(item: StatItem, modifier: Modifier = Modifier) {
-    val cardShape = RoundedCornerShape(18.dp)
-    Card(
+    val cardShape = RoundedCornerShape(20.dp)
+    Surface(
         modifier = modifier.shadow(
-            elevation = 4.dp,
+            elevation = 7.dp,
             shape = cardShape,
-            ambientColor = item.color.copy(alpha = 0.14f),
-            spotColor = item.color.copy(alpha = 0.18f),
+            ambientColor = item.color.copy(alpha = 0.22f),
+            spotColor = item.color.copy(alpha = 0.28f),
         ),
         shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, item.color.copy(alpha = 0.24f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.2.dp, item.color.copy(alpha = 0.30f)),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(item.color.copy(alpha = 0.08f), Color.Transparent),
+                    Brush.linearGradient(
+                        listOf(
+                            item.color.copy(alpha = 0.18f),
+                            item.color.copy(alpha = 0.05f),
+                            MaterialTheme.colorScheme.surface,
+                        ),
                     ),
                 ),
         ) {
+            // Ikon watermark halus di pojok kanan bawah untuk kedalaman visual
+            Icon(
+                item.icon,
+                contentDescription = null,
+                tint = item.color.copy(alpha = 0.10f),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 6.dp, bottom = 4.dp)
+                    .size(56.dp)
+                    .rotate(-12f),
+            )
             Column(
                 Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -482,19 +571,20 @@ private fun StatCard(item: StatItem, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = item.color.copy(alpha = 0.14f),
-                        modifier = Modifier.size(32.dp),
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .shadow(3.dp, RoundedCornerShape(11.dp), ambientColor = item.color, spotColor = item.color)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(Brush.linearGradient(listOf(item.color, item.color.copy(alpha = 0.78f)))),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(item.icon, null, tint = item.color, modifier = Modifier.size(18.dp))
-                        }
+                        Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                     Text(
                         item.title,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -502,13 +592,15 @@ private fun StatCard(item: StatItem, modifier: Modifier = Modifier) {
                 }
                 Text(
                     item.value,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 30.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.Black,
                     color = item.color,
                 )
                 Text(
                     item.caption,
                     style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

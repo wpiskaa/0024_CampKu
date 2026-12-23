@@ -207,19 +207,25 @@ fun EquipmentGridCard(
                     style = MaterialTheme.typography.labelMedium,
                     fontSize = 11.5.sp,
                     lineHeight = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     maxLines = 2,
                     minLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = "${formatRupiah(equipment.dailyPrice)}/hr",
-                    fontSize = 10.5.sp,
-                    color = primaryColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = primaryColor.copy(alpha = 0.12f),
+                ) {
+                    Text(
+                        text = "${formatRupiah(equipment.dailyPrice)}/hr",
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        fontSize = 10.sp,
+                        color = primaryColor,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (isAdmin) {
                     Row(
                         modifier = Modifier
