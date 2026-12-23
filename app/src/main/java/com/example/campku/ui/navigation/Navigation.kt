@@ -226,16 +226,28 @@ fun MainScreen(
                     actions = {
                         actions()
                         if (showNotificationBell) {
-                            IconButton(onClick = {
-                                navController.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true }
-                            }) {
-                                Box {
-                                    Icon(Icons.Filled.Notifications, contentDescription = "Notifikasi")
+                            Surface(
+                                onClick = {
+                                    navController.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true }
+                                },
+                                modifier = Modifier.padding(end = 12.dp).size(40.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                shadowElevation = 2.dp,
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Filled.Notifications,
+                                        contentDescription = "Notifikasi",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
                                     if (urgentCount > 0) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
-                                                .offset(x = 2.dp, y = (-2).dp)
+                                                .padding(top = 7.dp, end = 8.dp)
                                                 .size(9.dp)
                                                 .background(Color(0xFFD32F2F), CircleShape),
                                         )
@@ -274,37 +286,55 @@ private fun AppBottomBar(navController: NavHostController, isAdmin: Boolean) {
     val primary = MaterialTheme.colorScheme.primary
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
 
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 12.dp,
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        MaterialTheme.colorScheme.background.copy(alpha = 0.92f),
+                        MaterialTheme.colorScheme.background,
+                    ),
+                ),
+            )
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Column(Modifier.navigationBarsPadding()) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f)),
+            shadowElevation = 10.dp,
+        ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .height(64.dp)
+                    .padding(horizontal = 6.dp, vertical = 5.dp),
             ) {
                 val tabWidth = maxWidth / tabs.size
                 val indicatorOffset by animateDpAsState(
                     targetValue = tabWidth * selectedIndex,
                     animationSpec = spring(
-                        dampingRatio = 0.74f,
+                        dampingRatio = 0.72f,
                         stiffness = Spring.StiffnessMediumLow,
                     ),
                     label = "tabIndicatorOffset",
                 )
 
-                // Latar pil aktif yang bergeser halus antar tab
-                Box(
+                // Latar pil aktif yang meluncur halus dengan garis aksen lembut
+                Surface(
                     modifier = Modifier
                         .offset(x = indicatorOffset)
                         .width(tabWidth)
                         .fillMaxHeight()
-                        .padding(horizontal = 3.dp)
-                        .background(primaryContainer.copy(alpha = 0.78f), RoundedCornerShape(16.dp)),
-                )
+                        .padding(horizontal = 2.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = primaryContainer.copy(alpha = 0.85f),
+                    border = BorderStroke(1.dp, primary.copy(alpha = 0.22f)),
+                ) {}
 
                 Row(
                     modifier = Modifier.fillMaxWidth().fillMaxHeight(),
@@ -318,13 +348,13 @@ private fun AppBottomBar(navController: NavHostController, isAdmin: Boolean) {
                             label = "tabTint",
                         )
                         val iconScale by animateFloatAsState(
-                            targetValue = if (selected) 1.14f else 0.96f,
-                            animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
+                            targetValue = if (selected) 1.14f else 0.95f,
+                            animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium),
                             label = "tabScale",
                         )
                         val iconLift by animateDpAsState(
-                            targetValue = if (selected) (-1).dp else 0.dp,
-                            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+                            targetValue = if (selected) (-1.5).dp else 0.dp,
+                            animationSpec = spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium),
                             label = "tabLift",
                         )
 

@@ -1,5 +1,7 @@
 package com.example.campku.ui.auth
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -41,7 +44,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +63,8 @@ import com.example.campku.ui.components.AppTextField
 import com.example.campku.ui.components.LoadingButton
 import com.example.campku.ui.components.MessageEffect
 import com.example.campku.ui.components.SubScreen
+import com.example.campku.ui.theme.ForestBright
+import com.example.campku.ui.theme.ForestDeep
 import kotlinx.coroutines.launch
 
 @Composable
@@ -75,22 +83,50 @@ private fun BrandHeader(subtitle: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+            .clip(RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)),
+                    listOf(ForestDeep, ForestBright),
                 ),
             )
             .statusBarsPadding()
-            .padding(vertical = 32.dp),
+            .padding(top = 24.dp, bottom = 52.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // Siluet puncak gunung berlapis sebagai karakter identitas CampKu
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            val ridge1 = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.70f)
+                lineTo(w * 0.25f, h * 0.42f)
+                lineTo(w * 0.52f, h * 0.68f)
+                lineTo(w * 0.78f, h * 0.34f)
+                lineTo(w, h * 0.58f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(ridge1, color = Color.White.copy(alpha = 0.08f))
+            val ridge2 = Path().apply {
+                moveTo(0f, h)
+                lineTo(w * 0.16f, h * 0.62f)
+                lineTo(w * 0.44f, h * 0.85f)
+                lineTo(w * 0.72f, h * 0.54f)
+                lineTo(w, h * 0.80f)
+                lineTo(w, h)
+                close()
+            }
+            drawPath(ridge2, color = Color.White.copy(alpha = 0.10f))
+        }
+
         Surface(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = 16.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+            color = Color.White.copy(alpha = 0.18f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
         ) {
             IconButton(
                 onClick = {
@@ -102,27 +138,37 @@ private fun BrandHeader(subtitle: String) {
                 Icon(
                     imageVector = if (isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                     contentDescription = if (isDark) "Ganti ke Mode Siang" else "Ganti ke Mode Malam",
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = Color.White,
                 )
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_campku_logo),
-                contentDescription = "Logo CampKu",
+            Surface(
+                shape = CircleShape,
+                color = Color.White,
+                shadowElevation = 8.dp,
+                border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
                 modifier = Modifier.size(92.dp),
-            )
-            Spacer(Modifier.height(12.dp))
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(10.dp)) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_campku_logo),
+                        contentDescription = "Logo CampKu",
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             Text(
                 "CampKu",
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
             )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                color = Color.White.copy(alpha = 0.88f),
             )
         }
     }
@@ -151,9 +197,18 @@ fun LoginScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                shape = RoundedCornerShape(20.dp),
-                elevation = CardDefaults.cardElevation(4.dp),
+                    .offset(y = (-26).dp)
+                    .padding(horizontal = 20.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                    ),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Masuk", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

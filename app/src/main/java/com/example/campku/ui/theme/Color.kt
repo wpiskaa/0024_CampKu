@@ -2,50 +2,52 @@ package com.example.campku.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palet bertema alam / camping: hijau hutan + oranye api unggun + cokelat tanah.
-val Forest40 = Color(0xFF276B3D)
+// Palet bertema alam / camping: hijau pinus dalam + oranye api unggun hangat + tanah alami.
+val ForestDeep = Color(0xFF134424)
+val Forest40 = Color(0xFF1F6338)
+val ForestBright = Color(0xFF2E824B)
 val OnForest40 = Color(0xFFFFFFFF)
-val ForestContainer40 = Color(0xFFD3F0D9)
-val OnForestContainer40 = Color(0xFF00210C)
+val ForestContainer40 = Color(0xFFD5F2DC)
+val OnForestContainer40 = Color(0xFF042610)
 
-val Campfire40 = Color(0xFFC0621F)
+val Campfire40 = Color(0xFFC85D19)
 val OnCampfire40 = Color(0xFFFFFFFF)
-val CampfireContainer40 = Color(0xFFFFEBDD)
-val OnCampfireContainer40 = Color(0xFF4A2000)
+val CampfireContainer40 = Color(0xFFFFEAD9)
+val OnCampfireContainer40 = Color(0xFF4A1F00)
 
 val Earth40 = Color(0xFF6B5E4F)
 val EarthContainer40 = Color(0xFFF3E7D8)
 
-// Latar lembut kehijauan + kartu putih agar tampilan bersih dan elegan
-val Background40 = Color(0xFFF2F6F0)
+// Latar lembut kehijauan hangat + kartu putih bersih agar kedalaman permukaan terasa hidup
+val Background40 = Color(0xFFF1F6F0)
 val Surface40 = Color(0xFFFFFFFF)
-val SurfaceVariant40 = Color(0xFFE4EBE1)
-val OnSurface40 = Color(0xFF1A1F1A)
-val OnSurfaceVariant40 = Color(0xFF58635A)
-val Outline40 = Color(0xFF8A968C)
-val OutlineVariant40 = Color(0xFFD6DFD3)
+val SurfaceVariant40 = Color(0xFFE3ECE0)
+val OnSurface40 = Color(0xFF161D17)
+val OnSurfaceVariant40 = Color(0xFF526055)
+val Outline40 = Color(0xFF839286)
+val OutlineVariant40 = Color(0xFFD2DDD0)
 
-val Forest80 = Color(0xFF99D5A3)
-val OnForest80 = Color(0xFF00391A)
-val ForestContainer80 = Color(0xFF14522B)
-val OnForestContainer80 = Color(0xFFB4F1BE)
+val Forest80 = Color(0xFF8ED49C)
+val OnForest80 = Color(0xFF003919)
+val ForestContainer80 = Color(0xFF154E2A)
+val OnForestContainer80 = Color(0xFFB7F2C2)
 
-val Campfire80 = Color(0xFFFFB68E)
+val Campfire80 = Color(0xFFFFB68A)
 val OnCampfire80 = Color(0xFF5A2A00)
-val CampfireContainer80 = Color(0xFF8A430A)
+val CampfireContainer80 = Color(0xFF853F09)
 
 val Earth80 = Color(0xFFD7C3AE)
-val EarthContainer80 = Color(0xFF51453A)
+val EarthContainer80 = Color(0xFF4F4338)
 
-val Background80 = Color(0xFF0F130F)
-val Surface80 = Color(0xFF181D18)
-val SurfaceVariant80 = Color(0xFF2A322A)
-val OnSurface80 = Color(0xFFE1E4DD)
-val OnSurfaceVariant80 = Color(0xFFBCC7BC)
-val OutlineVariant80 = Color(0xFF3B463B)
+val Background80 = Color(0xFF0C110D)
+val Surface80 = Color(0xFF151C16)
+val SurfaceVariant80 = Color(0xFF212B23)
+val OnSurface80 = Color(0xFFE4EAE2)
+val OnSurfaceVariant80 = Color(0xFFB3C0B5)
+val OutlineVariant80 = Color(0xFF303E32)
 
-// Warna status penyewaan
-val StatusOrdered = Color(0xFFB26A00)
-val StatusRented = Color(0xFF1565C0)
-val StatusReturned = Color(0xFF2E7D32)
-val StatusLate = Color(0xFFC62828)
+// Warna status penyewaan (kontras terjaga di Mode Siang & Malam)
+val StatusOrdered = Color(0xFFD97706)
+val StatusRented = Color(0xFF1D6FD8)
+val StatusReturned = Color(0xFF238641)
+val StatusLate = Color(0xFFD32F2F)

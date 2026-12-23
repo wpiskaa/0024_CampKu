@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,6 +81,7 @@ import com.example.campku.ui.components.SectionTitle
 import com.example.campku.ui.components.StateContent
 import com.example.campku.ui.components.StatusChip
 import com.example.campku.ui.components.SubScreen
+import com.example.campku.ui.components.pressScale
 import com.example.campku.ui.navigation.MainScreen
 import com.example.campku.ui.navigation.Routes
 import com.example.campku.ui.theme.StatusLate
@@ -101,37 +103,40 @@ fun EquipmentGridCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     val cardShape = RoundedCornerShape(18.dp)
     val surfaceColor = MaterialTheme.colorScheme.surface
     val primaryColor = MaterialTheme.colorScheme.primary
     val glossyBg = Brush.verticalGradient(
         colors = listOf(
             surfaceColor,
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.20f),
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.16f),
             surfaceColor,
         ),
     )
     val glossyBorder = Brush.linearGradient(
         colors = listOf(
-            Color.White.copy(alpha = 0.95f),
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f),
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f),
             primaryColor.copy(alpha = 0.28f),
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
         ),
     )
 
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
+            .pressScale(interactionSource, pressedScale = 0.96f)
             .shadow(
-                elevation = 6.dp,
+                elevation = 5.dp,
                 shape = cardShape,
-                ambientColor = primaryColor.copy(alpha = 0.18f),
-                spotColor = primaryColor.copy(alpha = 0.22f),
+                ambientColor = primaryColor.copy(alpha = 0.15f),
+                spotColor = primaryColor.copy(alpha = 0.20f),
             ),
         shape = cardShape,
         color = surfaceColor,
-        border = BorderStroke(1.2.dp, glossyBorder),
+        border = BorderStroke(1.dp, glossyBorder),
     ) {
         Column(
             modifier = Modifier

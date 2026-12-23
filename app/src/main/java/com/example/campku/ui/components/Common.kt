@@ -1,7 +1,15 @@
 package com.example.campku.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,6 +37,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -58,6 +68,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +88,20 @@ import com.example.campku.util.toIsoDate
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.ui.graphics.vector.ImageVector
+
+/** Animasi pegas halus saat komponen ditekan agar terasa taktil dan hidup. */
+fun Modifier.pressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.975f,
+): Modifier = composed {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "pressScale",
+    )
+    this.scale(scale)
+}
 
 /** Scaffold untuk layar detail/form: tombol kembali + judul + aksi opsional. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +174,7 @@ fun MessageEffect(message: String?, snackbarHostState: SnackbarHostState, onShow
     }
 }
 
-/** Menampilkan konten sesuai [UiState]: loading, error (+coba lagi), atau sukses. */
+/** Menampilkan konten sesuai [UiState] dengan transisi Crossfade yang halus. */
 @Composable
 fun <T> StateContent(
     state: UiState<T>,
@@ -154,25 +182,83 @@ fun <T> StateContent(
     modifier: Modifier = Modifier,
     content: @Composable (T) -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        when (state) {
-            UiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is UiState.Error -> ErrorState(state.message, onRetry, Modifier.align(Alignment.Center))
-            is UiState.Success -> content(state.data)
+    Crossfade(
+        targetState = state,
+        animationSpec = tween(240),
+        modifier = modifier.fillMaxSize(),
+        label = "stateCrossfade",
+    ) { current ->
+        Box(Modifier.fillMaxSize()) {
+            when (current) {
+                UiState.Loading -> Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shadowElevation = 4.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(30.dp),
+                                strokeWidth = 3.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                "Memuat data...",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                is UiState.Error -> ErrorState(current.message, onRetry, Modifier.align(Alignment.Center))
+                is UiState.Success -> content(current.data)
+            }
         }
     }
 }
 
 @Composable
 fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    Surface(
+        modifier = modifier.padding(24.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.28f)),
+        shadowElevation = 3.dp,
     ) {
-        Icon(Icons.Filled.ErrorOutline, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.error)
-        Text(message, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onRetry) { Text("Coba Lagi") }
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
+                modifier = Modifier.size(60.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.ErrorOutline, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.error)
+                }
+            }
+            Text(
+                message,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Button(onClick = onRetry, shape = RoundedCornerShape(14.dp)) {
+                Text("Coba Lagi", fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 }
 
@@ -181,15 +267,25 @@ fun EmptyState(message: String, modifier: Modifier = Modifier, icon: ImageVector
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(32.dp),
+            .padding(horizontal = 32.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(icon, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.outline)
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+            modifier = Modifier.size(72.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(34.dp), tint = MaterialTheme.colorScheme.primary)
+            }
+        }
         Text(
             message,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -205,9 +301,16 @@ fun SearchField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 3.dp,
+                shape = RoundedCornerShape(28.dp),
+                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+            ),
         placeholder = { Text(placeholder) },
-        leadingIcon = { Icon(Icons.Filled.Search, null) },
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.primary) },
         trailingIcon = {
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) { Icon(Icons.Filled.Clear, "Hapus pencarian") }
@@ -433,7 +536,7 @@ fun ConfirmDialog(
     )
 }
 
-/** Tombol utama dengan indikator loading. */
+/** Tombol utama dengan animasi tekan pegas, kedalaman bayangan, dan indikator loading. */
 @Composable
 fun LoadingButton(
     text: String,
@@ -442,42 +545,65 @@ fun LoadingButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(16.dp)
+    val isActive = enabled && !loading
     Button(
         onClick = onClick,
-        enabled = enabled && !loading,
-        shape = RoundedCornerShape(14.dp),
+        enabled = isActive,
+        interactionSource = interactionSource,
+        shape = shape,
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = if (isActive) 4.dp else 0.dp,
+            pressedElevation = 1.dp,
+            disabledElevation = 0.dp,
+        ),
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .height(52.dp)
+            .pressScale(interactionSource, pressedScale = 0.975f),
     ) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
         } else {
-            Text(text, fontWeight = FontWeight.SemiBold)
+            Text(text, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier) { Text(text) }
+    OutlinedButton(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), modifier = modifier) {
+        Text(text, fontWeight = FontWeight.SemiBold)
+    }
 }
 
-/** Label kecil berwarna, mis. status sewa. */
+/** Label kecil berwarna dengan titik indikator status nyata dan garis tipis kontras. */
 @Composable
 fun StatusChip(text: String, color: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
         color = color.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.28f)),
     ) {
-        Text(
-            text,
+        Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = color,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(color, CircleShape),
+            )
+            Text(
+                text,
+                color = color,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
 

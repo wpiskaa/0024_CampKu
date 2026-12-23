@@ -3,6 +3,8 @@ package com.example.campku.ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,10 +91,18 @@ fun AppNavHost(sessionState: SessionState) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { fadeIn(animationSpec = tween(180)) },
-        exitTransition = { fadeOut(animationSpec = tween(140)) },
-        popEnterTransition = { fadeIn(animationSpec = tween(180)) },
-        popExitTransition = { fadeOut(animationSpec = tween(140)) },
+        enterTransition = {
+            fadeIn(animationSpec = tween(220)) + slideInHorizontally(animationSpec = tween(240)) { it / 10 }
+        },
+        exitTransition = {
+            fadeOut(animationSpec = tween(160)) + slideOutHorizontally(animationSpec = tween(200)) { -it / 16 }
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(220)) + slideInHorizontally(animationSpec = tween(240)) { -it / 10 }
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(160)) + slideOutHorizontally(animationSpec = tween(200)) { it / 10 }
+        },
     ) {
         composable(Routes.LOGIN) { entry ->
             val info by entry.savedStateHandle.getStateFlow<String?>("info", null).collectAsStateWithLifecycle()
