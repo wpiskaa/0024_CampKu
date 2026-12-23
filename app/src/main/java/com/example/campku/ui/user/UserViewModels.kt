@@ -65,7 +65,7 @@ class UserFormViewModel(private val repo: UserRepository, private val id: Int) :
         val s = _state.value
         if (s.saving) return
         val errors = buildMap {
-            Validators.required(s.name, "Nama")?.let { put("name", it) }
+            Validators.required(s.name, "Nama", max = 100)?.let { put("name", it) }
             Validators.email(s.email)?.let { put("email", it) }
             if (s.phone.isNotBlank()) Validators.phone(s.phone)?.let { put("phone", it) }
             // Password wajib saat membuat akun; saat ubah hanya divalidasi bila diisi

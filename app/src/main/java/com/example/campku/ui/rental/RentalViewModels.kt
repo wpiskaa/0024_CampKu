@@ -17,6 +17,7 @@ import com.example.campku.ui.components.toUiState
 import com.example.campku.util.Validators
 import com.example.campku.util.addDaysIso
 import com.example.campku.util.parseIsoDate
+import com.example.campku.util.rentalDays
 import com.example.campku.util.todayIso
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -329,6 +330,8 @@ class RentalFormViewModel(
             }
             repo.get(id).fold(
                 onSuccess = { r ->
+                    // Jika sebelumnya sudah dapat bonus hari, kembalikan dueDate ke tanggal dasar agar tidak terhitung ganda saat disimpan
+                    val baseDueDate = if (r.bonusDays > 0) addDaysIso(r.dueDate, -r.bonusDays) else r.dueDate
                     _state.update {
                         it.copy(
                             loading = false,
@@ -337,7 +340,7 @@ class RentalFormViewModel(
                             customerId = r.customerId,
                             items = listOf(RentalItemInput(equipmentId = r.equipmentId, quantity = r.quantity.toString())),
                             rentDate = r.rentDate,
-                            dueDate = r.dueDate,
+                            dueDate = baseDueDate,
                             bonusDay = r.bonusDays > 0,
                             discountPercent = r.discountPercent.toString(),
                         )
@@ -391,7 +394,15 @@ class RentalFormViewModel(
             } else {
                 val a = parseIsoDate(s.rentDate)
                 val b = parseIsoDate(s.dueDate)
-                if (a != null && b != null && b < a) put("dueDate", "Tanggal kembali tidak boleh sebelum tanggal sewa")
+                if (a != null && b != null && b < a) {
+                    put("dueDate", "Tanggal kembali tidak boleh sebelum tanggal sewa")
+                } else if (isAdmin && s.bonusDay) {
+                    val baseDays = rentalDays(s.rentDate, s.dueDate) ?: 0
+                    if (baseDays < 2) put("bonusDay", "Promo bonus +1 hari minimal sewa 2 hari")
+                }
+            }
+            if (isAdmin && s.discountPercent.isNotBlank()) {
+                Validators.intRange(s.discountPercent, "Diskon (%)", 0, 100)?.let { put("discount", it) }
             }
         }
         if (errors.isNotEmpty()) {

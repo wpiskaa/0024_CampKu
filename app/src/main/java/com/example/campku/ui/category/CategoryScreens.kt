@@ -173,6 +173,7 @@ fun CategoryFormScreen(id: Int, onBack: () -> Unit) {
                     )
                     AppTextField(
                         state.description, { vm.update { copy(description = it) } }, "Deskripsi (opsional)",
+                        error = state.errors["description"],
                         singleLine = false, minLines = 3,
                     )
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

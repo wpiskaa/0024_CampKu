@@ -70,7 +70,7 @@ class RegisterViewModel(private val repo: AuthRepository) : ViewModel() {
         val s = _state.value
         if (s.loading) return
         val errors = buildMap {
-            Validators.required(s.name, "Nama")?.let { put("name", it) }
+            Validators.required(s.name, "Nama", max = 100)?.let { put("name", it) }
             Validators.email(s.email)?.let { put("email", it) }
             Validators.phone(s.phone)?.let { put("phone", it) }
             Validators.password(s.password)?.let { put("password", it) }

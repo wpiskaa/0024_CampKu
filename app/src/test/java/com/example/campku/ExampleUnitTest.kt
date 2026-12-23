@@ -30,13 +30,21 @@ class ExampleUnitTest {
 
         assertNull(Validators.password("123456"))
         assertNotNull(Validators.password("12345"))
+        assertNotNull(Validators.password("      ")) // hanya spasi ditolak
 
         assertNull(Validators.phone("081234567890"))
         assertNotNull(Validators.phone("123"))
 
-        assertNull(Validators.nonNegativeInt("0", "Stok"))
-        assertNull(Validators.nonNegativeInt("50000", "Harga"))
+        assertNull(Validators.nonNegativeInt("0", "Stok", max = 100_000))
+        assertNull(Validators.nonNegativeInt("50000", "Harga", max = 2_000_000_000))
         assertNotNull(Validators.nonNegativeInt("-1", "Harga"))
+        assertNotNull(Validators.nonNegativeInt("100001", "Stok", max = 100_000))
+
+        assertNull(Validators.intRange("25", "Diskon", 0, 100))
+        assertNotNull(Validators.intRange("101", "Diskon", 0, 100))
+
+        assertNull(Validators.maxLength("Singkat", "Alamat", 255))
+        assertNotNull(Validators.maxLength("a".repeat(256), "Alamat", 255))
 
         assertNull(Validators.positiveInt("1", "Jumlah"))
         assertNotNull(Validators.positiveInt("0", "Jumlah"))

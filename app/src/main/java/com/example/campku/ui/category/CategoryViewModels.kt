@@ -59,9 +59,12 @@ class CategoryFormViewModel(private val repo: CategoryRepository, private val id
     fun save() {
         val s = _state.value
         if (s.saving) return
-        val nameError = Validators.required(s.name, "Nama kategori")
-        if (nameError != null) {
-            _state.update { it.copy(errors = mapOf("name" to nameError)) }
+        val errors = buildMap {
+            Validators.required(s.name, "Nama kategori", max = 100)?.let { put("name", it) }
+            Validators.maxLength(s.description, "Deskripsi", 255)?.let { put("description", it) }
+        }
+        if (errors.isNotEmpty()) {
+            _state.update { it.copy(errors = errors) }
             return
         }
         val request = CategoryRequest(s.name.trim(), s.description.trim().ifEmpty { null })

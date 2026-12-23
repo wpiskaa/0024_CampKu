@@ -153,11 +153,13 @@ class ProfileViewModel(private val repo: AuthRepository, initialUser: User) : Vi
         val s = _state.value
         if (s.saving) return
         val errors = buildMap {
-            Validators.required(s.name, "Nama")?.let { put("name", it) }
+            Validators.required(s.name, "Nama", max = 100)?.let { put("name", it) }
             Validators.email(s.email)?.let { put("email", it) }
             if (s.phone.isNotBlank()) {
                 Validators.phone(s.phone)?.let { put("phone", it) }
             }
+            Validators.maxLength(s.address, "Alamat", 255)?.let { put("address", it) }
+            Validators.maxLength(s.idNumber, "Nomor identitas", 50)?.let { put("idNumber", it) }
             if (s.password.isNotBlank()) {
                 Validators.password(s.password)?.let { put("password", it) }
             }
@@ -755,9 +757,11 @@ fun AccountSettingsScreen(navController: NavHostController, user: User) {
             )
             AppTextField(
                 state.idNumber, { v -> vm.update { copy(idNumber = v) } }, "No. identitas (KTP/SIM)",
+                error = state.errors["idNumber"],
             )
             AppTextField(
                 state.address, { v -> vm.update { copy(address = v) } }, "Alamat",
+                error = state.errors["address"],
                 singleLine = false, minLines = 2,
             )
             AppTextField(

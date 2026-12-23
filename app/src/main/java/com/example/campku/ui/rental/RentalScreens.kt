@@ -1559,8 +1559,12 @@ fun RentalFormScreen(
                                             vm.update { copy(discountPercent = clamped) }
                                         },
                                         label = "Diskon Custom %",
+                                        error = state.errors["discount"],
                                         keyboardType = KeyboardType.Number,
                                     )
+                                    state.errors["bonusDay"]?.let {
+                                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                    }
                                     HorizontalDivider()
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),

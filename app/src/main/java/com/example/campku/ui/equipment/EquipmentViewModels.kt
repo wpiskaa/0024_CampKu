@@ -148,10 +148,11 @@ class EquipmentFormViewModel(
         val s = _state.value
         if (s.saving) return
         val errors = buildMap {
-            Validators.required(s.name, "Nama alat")?.let { put("name", it) }
+            Validators.required(s.name, "Nama alat", max = 150)?.let { put("name", it) }
             if (s.categoryId == null) put("category", "Kategori wajib dipilih")
-            Validators.nonNegativeInt(s.price, "Harga sewa")?.let { put("price", it) }
-            Validators.nonNegativeInt(s.stock, "Stok")?.let { put("stock", it) }
+            Validators.nonNegativeInt(s.price, "Harga sewa", max = 2_000_000_000)?.let { put("price", it) }
+            Validators.nonNegativeInt(s.stock, "Stok", max = 100_000)?.let { put("stock", it) }
+            Validators.maxLength(s.description, "Deskripsi", 5000)?.let { put("description", it) }
         }
         if (errors.isNotEmpty()) {
             _state.update { it.copy(errors = errors) }

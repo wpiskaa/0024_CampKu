@@ -143,7 +143,9 @@ fun AppNavHost(sessionState: SessionState) {
         }
 
         // Pelanggan (Admin)
-        composable(Routes.CUSTOMERS) { user?.let { CustomerListScreen(navController, it.isAdmin) } }
+        composable(Routes.CUSTOMERS) {
+            if (user?.isAdmin == true) CustomerListScreen(navController, true)
+        }
         composable(Routes.CUSTOMER_FORM, idArg) { entry ->
             if (user?.isAdmin == true) CustomerFormScreen(entry.intArg("id")) { navController.safePopBack() }
         }
@@ -172,18 +174,21 @@ fun AppNavHost(sessionState: SessionState) {
             ),
         ) { entry ->
             user?.let {
-                RentalFormScreen(
-                    id = entry.intArg("id"),
-                    presetEquipmentId = entry.intArg("equipmentId"),
-                    isAdmin = it.isAdmin,
-                    onBack = { navController.safePopBack() },
-                    onSaved = { rentalId ->
-                        navController.safePopBack()
-                        if (rentalId != null) {
-                            navController.navigate(Routes.rentalDetail(rentalId)) { launchSingleTop = true }
-                        }
-                    },
-                )
+                val formId = entry.intArg("id")
+                if (formId == 0 || it.isAdmin) {
+                    RentalFormScreen(
+                        id = formId,
+                        presetEquipmentId = entry.intArg("equipmentId"),
+                        isAdmin = it.isAdmin,
+                        onBack = { navController.safePopBack() },
+                        onSaved = { rentalId ->
+                            navController.safePopBack()
+                            if (rentalId != null) {
+                                navController.navigate(Routes.rentalDetail(rentalId)) { launchSingleTop = true }
+                            }
+                        },
+                    )
+                }
             }
         }
 

@@ -264,10 +264,15 @@ class PackagePlannerViewModel(
             _state.update { it.copy(error = "Isi jumlah orang dan durasi sewa minimal 1") }
             return false
         }
+        if (s.days > 365) {
+            _state.update { it.copy(error = "Durasi sewa maksimal 365 hari") }
+            return false
+        }
         if (isAdmin && s.customerId == null) {
             _state.update { it.copy(error = "Silakan pilih pelanggan terlebih dahulu") }
             return false
         }
+        val eqMap = s.equipments.associateBy { it.id }
         val selected = s.quantities.mapNotNull { (eqId, qtyStr) ->
             val q = qtyStr.toIntOrNull() ?: 0
             if (q > 0) eqId to q else null
@@ -275,6 +280,13 @@ class PackagePlannerViewModel(
         if (selected.isEmpty()) {
             _state.update { it.copy(error = "Pilih minimal 1 barang dalam paket") }
             return false
+        }
+        for ((eqId, qty) in selected) {
+            val eq = eqMap[eqId]
+            if (eq == null || qty > eq.stock) {
+                _state.update { it.copy(error = "Stok ${eq?.name ?: "alat"} tidak cukup (tersedia ${eq?.stock ?: 0})") }
+                return false
+            }
         }
         return true
     }

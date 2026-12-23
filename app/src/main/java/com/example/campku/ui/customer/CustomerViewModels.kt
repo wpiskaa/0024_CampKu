@@ -69,10 +69,10 @@ class CustomerFormViewModel(private val repo: CustomerRepository, private val id
         val s = _state.value
         if (s.saving) return
         val errors = buildMap {
-            Validators.required(s.name, "Nama")?.let { put("name", it) }
+            Validators.required(s.name, "Nama", max = 100)?.let { put("name", it) }
             Validators.phone(s.phone)?.let { put("phone", it) }
-            Validators.required(s.address, "Alamat")?.let { put("address", it) }
-            Validators.required(s.idNumber, "Nomor identitas")?.let { put("idNumber", it) }
+            Validators.required(s.address, "Alamat", max = 255)?.let { put("address", it) }
+            Validators.required(s.idNumber, "Nomor identitas", max = 50)?.let { put("idNumber", it) }
         }
         if (errors.isNotEmpty()) {
             _state.update { it.copy(errors = errors) }
